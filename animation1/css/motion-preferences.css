@@ -1,0 +1,6 @@
+@media (prefers-reduced-motion: reduce) {
+  .cd-headline.type .cd-words-wrapper.waiting::after {
+    animation: none;
+    display: none;
+  }
+}
