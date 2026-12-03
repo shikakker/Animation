@@ -57,10 +57,12 @@ const LiquidButton = class LiquidButton {
 
     this.touches = [];
     this.noise = options.noise || 0;
-    document.body.addEventListener('touchstart', this.touchHandler);
-    document.body.addEventListener('touchmove', this.touchHandler);
-    document.body.addEventListener('touchend', this.clearHandler);
-    document.body.addEventListener('touchcancel', this.clearHandler);
+    // Observe only gestures started on this demo; let the page scroll normally.
+    const handleTouch = this.touchHandler;
+    this.svg.addEventListener('touchstart', handleTouch, { passive: true });
+    this.svg.addEventListener('touchmove', handleTouch, { passive: true });
+    this.svg.addEventListener('touchend', handleTouch, { passive: true });
+    this.svg.addEventListener('touchcancel', handleTouch, { passive: true });
     this.svg.addEventListener('mousemove', this.mouseHandler);
     this.svg.addEventListener('mouseout', this.clearHandler);
     this.initOrigins();
@@ -81,15 +83,16 @@ const LiquidButton = class LiquidButton {
     return (e) => {
       this.touches = [];
       const rect = this.svg.getBoundingClientRect();
-      for (let touchIndex = 0; touchIndex < e.changedTouches.length; touchIndex++) {
-        const touch = e.changedTouches[touchIndex];
-        const x = touch.pageX - rect.left;
-        const y = touch.pageY - rect.top;
-        if (x > 0 && y > 0 && x < this.svgWidth && y < this.svgHeight) {
+      if (rect.width <= 0 || rect.height <= 0) return;
+      for (let touchIndex = 0; touchIndex < e.touches.length; touchIndex++) {
+        const touch = e.touches[touchIndex];
+        if (!this.svg.contains(touch.target)) continue;
+        const x = (touch.clientX - rect.left) * this.svgWidth / rect.width;
+        const y = (touch.clientY - rect.top) * this.svgHeight / rect.height;
+        if (x >= 0 && y >= 0 && x < this.svgWidth && y < this.svgHeight) {
           this.touches.push({x, y, force: touch.force || 1});
         }
       }
-      e.preventDefault();
     };
   }
 

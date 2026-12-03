@@ -65,10 +65,12 @@ var LiquidButton = function () {
 
     this.touches = [];
     this.noise = options.noise || 0;
-    document.body.addEventListener('touchstart', this.touchHandler);
-    document.body.addEventListener('touchmove', this.touchHandler);
-    document.body.addEventListener('touchend', this.clearHandler);
-    document.body.addEventListener('touchcancel', this.clearHandler);
+    // Observe only gestures started on this demo; let the page scroll normally.
+    var handleTouch = this.touchHandler;
+    this.svg.addEventListener('touchstart', handleTouch, { passive: true });
+    this.svg.addEventListener('touchmove', handleTouch, { passive: true });
+    this.svg.addEventListener('touchend', handleTouch, { passive: true });
+    this.svg.addEventListener('touchcancel', handleTouch, { passive: true });
     this.svg.addEventListener('mousemove', this.mouseHandler);
     this.svg.addEventListener('mouseout', this.clearHandler);
     this.initOrigins();
@@ -245,15 +247,16 @@ var LiquidButton = function () {
       return function (e) {
         _this3.touches = [];
         var rect = _this3.svg.getBoundingClientRect();
-        for (var touchIndex = 0; touchIndex < e.changedTouches.length; touchIndex++) {
-          var touch = e.changedTouches[touchIndex];
-          var x = touch.pageX - rect.left;
-          var y = touch.pageY - rect.top;
-          if (x > 0 && y > 0 && x < _this3.svgWidth && y < _this3.svgHeight) {
+        if (rect.width <= 0 || rect.height <= 0) return;
+        for (var touchIndex = 0; touchIndex < e.touches.length; touchIndex++) {
+          var touch = e.touches[touchIndex];
+          if (!_this3.svg.contains(touch.target)) continue;
+          var x = (touch.clientX - rect.left) * _this3.svgWidth / rect.width;
+          var y = (touch.clientY - rect.top) * _this3.svgHeight / rect.height;
+          if (x >= 0 && y >= 0 && x < _this3.svgWidth && y < _this3.svgHeight) {
             _this3.touches.push({ x: x, y: y, force: touch.force || 1 });
           }
         }
-        e.preventDefault();
       };
     }
   }, {
